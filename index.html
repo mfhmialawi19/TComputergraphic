@@ -123,6 +123,8 @@
     <h3>Kamera</h3>
     <div class="row"><button id="vFront">Tampak Depan</button><button id="vTop">Tampak Atas</button><button
         id="vReset">Reset</button></div>
+    <button id="dn" style="margin-top:6px;padding:6px 10px;border-radius:6px;border:1px solid 
+        #555;background:#222;color:#fff;cursor:pointer">🌙 Mode Malam</button>
   </div>
   <div id="hint">Drag kiri: putar · Scroll: zoom · Drag kanan: geser kamera</div>
 
@@ -337,6 +339,185 @@
     const leftBlackFence = buildBlackGridFence(4.8, -3.5, 3.95, 0.6);
     const rightBlackFence = buildBlackGridFence(4.8, 3.5, 3.95, 0.6);
     scene.add(leftBlackFence, rightBlackFence);
+
+    // ====== KUMPULAN LAMPU TAMBAHAN (PASAR MALAM, HORDENG, JALAN BANDUNG) ======
+    const extraBulbMats = [];
+    const extraPointLights = [];
+
+    // 1. LAMPU PASAR MALAM (DEPAN ATAP)
+    {
+      const g = new THREE.Group();
+      const wireMat = std(0x181818, { roughness: 0.7 });
+      const bulbColors = [0xff4d4d, 0xffd11a, 0x33cc66, 0x3399ff, 0xff66cc, 0xff9933];
+
+      g.add(box(11.6, 0.03, 0.03, wireMat, 0, 3.85, 3.75));
+
+      const count = 15;
+      for (let i = 0; i < count; i++) {
+        const t = i / (count - 1);
+        const x = -5.4 + t * 10.8;
+        const cordLen = 0.22 + Math.sin(t * Math.PI) * 0.28;
+
+        g.add(cyl(0.01, 0.01, cordLen, wireMat, x, 3.85 - cordLen / 2, 3.75, 6));
+        g.add(cyl(0.035, 0.035, 0.06, wireMat, x, 3.85 - cordLen, 3.75, 10));
+
+        const c = bulbColors[i % bulbColors.length];
+        const bMat = new THREE.MeshStandardMaterial({
+          color: c,
+          emissive: c,
+          emissiveIntensity: 0,
+          roughness: 0.25
+        });
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 12), bMat);
+        bulb.position.set(x, 3.85 - cordLen - 0.07, 3.75);
+        g.add(bulb);
+        extraBulbMats.push(bMat);
+      }
+
+      const festoonGlow = new THREE.PointLight(0xffb84d, 0, 14);
+      festoonGlow.position.set(0, 3.3, 3.75);
+      g.add(festoonGlow);
+      extraPointLights.push(festoonGlow);
+
+      addItem('Lampu Pasar Malam', g, 0, 0, 0);
+    }
+
+    // 2. LAMPU HORDENG GANTUNG (PINGGIR KIRI & KANAN)
+    {
+      const g = new THREE.Group();
+      const cordMat = std(0x181818, { roughness: 0.7 });
+      const curtainColors = [0xffd27d, 0xff9e44, 0xffe8a3, 0xff7b9c, 0x7bdff2];
+
+      [-5.75, 5.75].forEach((sideX, sIdx) => {
+        g.add(box(0.03, 0.03, 7.6, cordMat, sideX, 3.85, -0.05));
+
+        const strands = 14;
+        for (let i = 0; i < strands; i++) {
+          const z = -3.6 + (i / (strands - 1)) * 7.2;
+          const dropLen = 1.15 + Math.sin(i * 0.85 + sIdx) * 0.25;
+          const topY = 3.85;
+
+          g.add(cyl(0.008, 0.008, dropLen, cordMat, sideX, topY - dropLen / 2, z, 5));
+
+          const bulbsPerStrand = 6;
+          for (let b = 0; b < bulbsPerStrand; b++) {
+            const ratio = (b + 0.6) / bulbsPerStrand;
+            const by = topY - ratio * dropLen;
+            const c = curtainColors[(i + b + sIdx) % curtainColors.length];
+            const bMat = new THREE.MeshStandardMaterial({
+              color: c,
+              emissive: c,
+              emissiveIntensity: 0,
+              roughness: 0.25
+            });
+            const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), bMat);
+            bulb.position.set(sideX, by, z);
+            g.add(bulb);
+            extraBulbMats.push(bMat);
+          }
+        }
+
+        const sideGlow = new THREE.PointLight(0xffb84d, 0, 12);
+        sideGlow.position.set(sideX * 0.9, 3.1, 0);
+        g.add(sideGlow);
+        extraPointLights.push(sideGlow);
+      });
+
+      addItem('Lampu Hordeng Pinggir', g, 0, 0, 0);
+    }
+
+    // 3. LAMPU PINGGIR JALAN 
+    function createBandungStreetLamp(name, x, z) {
+      const g = new THREE.Group();
+      const ironBlack = std(0x16181c, { metalness: 0.75, roughness: 0.35 });
+      const goldTrim = std(0xd4af37, { metalness: 0.85, roughness: 0.25 });
+
+      // Umpak & cincin emas
+      g.add(cyl(0.28, 0.34, 0.35, ironBlack, 0, 0.175, 0, 12));
+      g.add(cyl(0.20, 0.26, 0.45, ironBlack, 0, 0.55, 0, 12));
+      g.add(cyl(0.22, 0.22, 0.06, goldTrim, 0, 0.78, 0, 12));
+
+      // Tiang utama & mahkota
+      g.add(cyl(0.09, 0.15, 3.6, ironBlack, 0, 2.55, 0, 14));
+      g.add(cyl(0.14, 0.14, 0.08, goldTrim, 0, 2.4, 0, 12));
+      g.add(cyl(0.12, 0.12, 0.08, goldTrim, 0, 4.3, 0, 12));
+      const finial = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.3, 12), goldTrim);
+      finial.position.y = 4.52;
+      g.add(finial);
+
+      // Lengan melengkung & ornamen
+      const arm = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.045, 8, 20, Math.PI * 0.85), ironBlack);
+      arm.rotation.y = Math.PI / 2;
+      arm.position.set(0, 4.15, 0.52);
+      g.add(arm);
+
+      const scroll = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.028, 8, 16, Math.PI), ironBlack);
+      scroll.rotation.y = Math.PI / 2;
+      scroll.rotation.z = Math.PI;
+      scroll.position.set(0, 3.85, 0.28);
+      g.add(scroll);
+
+      // Tudung & kaca lentera
+      const hood = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.24, 6), ironBlack);
+      hood.position.set(0, 4.18, 1.04);
+      g.add(hood);
+
+      const glassMat = new THREE.MeshStandardMaterial({
+        color: 0xfff3cc,
+        emissive: 0xffb732,
+        emissiveIntensity: 0,
+        roughness: 0.2
+      });
+      const lantern = cyl(0.22, 0.15, 0.34, glassMat, 0, 3.92, 1.04, 6);
+      g.add(lantern);
+      extraBulbMats.push(glassMat);
+
+      const streetGlow = new THREE.PointLight(0xffcc66, 0, 16);
+      streetGlow.position.set(0, 3.7, 1.04);
+      g.add(streetGlow);
+      extraPointLights.push(streetGlow);
+
+      addItem(name, g, x, 0, z);
+    }
+
+    createBandungStreetLamp('Lampu Jalan Bandung Kiri', -7.2, 7.3);
+    createBandungStreetLamp('Lampu Jalan Bandung Kanan', 7.2, 7.3);
+
+    // ====== MODE SIANG & MALAM ======
+    let night = false;
+    const dn = document.getElementById('dn');
+
+    function applyLight() {
+      if (!night) {
+        // KONDISI SIANG: langit biru, cahaya normal, lampu hias & jalan mati
+        ambient.intensity = 0.6;
+        sun.intensity = 1;
+        if (typeof lampLight !== 'undefined') lampLight.intensity = 0.2;
+        ambient.color.set(0xffffff);
+        scene.background = new THREE.Color(0x87ceeb);
+
+        extraBulbMats.forEach(m => m.emissiveIntensity = 0);
+        extraPointLights.forEach(l => l.intensity = 0);
+      } else {
+        // KONDISI MALAM: langit gelap, lampu pasar malam, hordeng & tiang Bandung menyala
+        ambient.intensity = 0.15;
+        sun.intensity = 0.12;
+        if (typeof lampLight !== 'undefined') lampLight.intensity = 1.8;
+        ambient.color.set(0x6670aa);
+        scene.background = new THREE.Color(0x0b1026);
+
+        extraBulbMats.forEach(m => m.emissiveIntensity = 1.25);
+        extraPointLights.forEach(l => l.intensity = 1.6);
+      }
+    }
+
+    dn.onclick = () => {
+      night = !night;
+      dn.textContent = night ? '☀️ Mode Siang' : '🌙 Mode Malam';
+      applyLight();
+    };
+    applyLight();
+
 
     document.getElementById('vFront').onclick = () => setView(new THREE.Vector3(0, 3, 14), new THREE.Vector3(0, 1.3, 0));
     document.getElementById('vTop').onclick = () => setView(new THREE.Vector3(0, 20, 0.01), new THREE.Vector3(0, 0, 1));
