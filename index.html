@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Angkringan Kopi Pinggir Jalan 3D</title>
+<style>
+  :root { --bg:#fff; --fg:#222; --panel:rgba(255,255,255,.94); --line:#ccc; --acc:#8b5a2b; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#111; --fg:#eee; --panel:rgba(30,30,30,.94); --line:#555; --acc:#d8a066; } }
+  * { box-sizing:border-box; }
+  body { margin:0; overflow:hidden; font-family:system-ui,Arial,sans-serif; background:var(--bg); color:var(--fg); }
+  canvas { display:block; }
+  #ui { position:fixed; top:8px; left:8px; width:250px; max-height:calc(100vh - 16px); overflow:auto;
+        background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px; font-size:13px; }
+  #ui h3 { margin:10px 0 6px; font-size:13px; color:var(--acc); border-bottom:1px solid var(--line); padding-bottom:3px; }
+  #ui h3:first-child { margin-top:0; }
+  .row { display:flex; gap:4px; flex-wrap:wrap; margin-bottom:4px; align-items:center; }
+  button, select { font:inherit; padding:5px 8px; border:1px solid var(--line); background:var(--bg); color:var(--fg); border-radius:6px; cursor:pointer; }
+  button:hover { border-color:var(--acc); }
+  select { width:100%; }
+  input[type=range] { width:100%; }
+  input[type=color] { width:100%; height:28px; padding:0; border:1px solid var(--line); background:none; }
+  #hint { position:fixed; bottom:8px; right:8px; font-size:12px; background:var(--panel); border:1px solid var(--line); padding:6px 10px; border-radius:8px; }
+</style>
+</head>
+<body>
+<div id="ui">
+  <h3>Kamera</h3>
+  <div class="row"><button id="vFront">Tampak Depan</button><button id="vTop">Tampak Atas</button><button id="vReset">Reset</button></div>
+</div>
+<div id="hint">Drag kiri: putar · Scroll: zoom · Drag kanan: geser kamera</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87ceeb);
+const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.1, 200);
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+const HOME = { pos:new THREE.Vector3(8,5.5,12), target:new THREE.Vector3(0,1,0) };
+function setView(pos, target){ camera.position.copy(pos); controls.target.copy(target); camera.up.set(0,1,0); controls.update(); }
+setView(HOME.pos, HOME.target);
+
+const ambient = new THREE.AmbientLight(0xffffff, 0.6); scene.add(ambient);
+const sun = new THREE.DirectionalLight(0xffffff, 1);
+sun.position.set(8,14,10); sun.castShadow = true;
+sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera, { left:-15, right:15, top:15, bottom:-15 });
+scene.add(sun);
+
+const std = (c, o={}) => new THREE.MeshStandardMaterial(Object.assign({ color:c, roughness:.8 }, o));
+function box(w,h,d,mat,x=0,y=0,z=0){ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat); m.position.set(x,y,z); return m; }
+function cyl(rt,rb,h,mat,x=0,y=0,z=0,seg=24){ const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat); m.position.set(x,y,z); return m; }
+function canvasTex(draw,w=512,h=256){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); return new THREE.CanvasTexture(c); }
+function repeat(t,x,y){ t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(x,y); return t; }
+
+const pavingTex = repeat(canvasTex((g,w,h)=>{ g.fillStyle='#a8a8a2'; g.fillRect(0,0,w,h); g.strokeStyle='#76766f'; g.lineWidth=3;
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++){ g.fillStyle=(i+j)%2?'#b3b3ac':'#9d9d97'; g.fillRect(i*64,j*64,64,64); g.strokeRect(i*64,j*64,64,64);} },256,256),6,4);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(12,8), std(0xffffff,{map:pavingTex}));
+floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
+
+const brickTex = repeat(canvasTex((g,w,h)=>{ g.fillStyle='#8d4a35'; g.fillRect(0,0,w,h); g.strokeStyle='#d9c7b0'; g.lineWidth=3;
+  for(let r=0;r<8;r++){ g.strokeRect(0,r*32,w,32); for(let c=0;c<4;c++){ const o=(r%2)*32; g.strokeRect(c*64+o,r*32,64,32);} } },256,256),4,1.5);
+const wallBack = box(12,3.5,.3,std(0xffffff,{map:brickTex}),0,1.75,-4.15);
+const wallL = box(.3,1.3,8,std(0xb08968),-6.15,.65,0);
+const wallR = box(.3,1.3,8,std(0xb08968),6.15,.65,0);
+const curb = box(12.6,.2,.3,std(0xcfcfcf),0,.1,4.15);
+[wallBack,wallL,wallR,curb].forEach(w=>{ w.castShadow=w.receiveShadow=true; scene.add(w); });
+// ====== ATAP PENUH (TIANG, RANGKA KAYU & TERPAL BIRU) ======
+const roofWood = std(0x5c3a21);
+const tarpBlue = std(0x1e5aa8, { roughness: 0.65, side: THREE.DoubleSide });
+
+// Tiang kayu penyangga depan (kiri, tengah, kanan)
+[-5.8, 0, 5.8].forEach(x => {
+  const post = box(0.18, 3.2, 0.18, roofWood, x, 1.6, 3.8);
+  post.castShadow = post.receiveShadow = true;
+  scene.add(post);
+});
+
+// Balok melintang depan & belakang + rangka kaso kayu memanjang
+const beamFront = box(12.2, 0.16, 0.18, roofWood, 0, 3.15, 3.8);
+const beamBack = box(12.2, 0.16, 0.18, roofWood, 0, 3.65, -4.0);
+[beamFront, beamBack].forEach(b => { b.castShadow = b.receiveShadow = true; scene.add(b); });
+
+for (let x = -5.8; x <= 5.8; x += 1.45) {
+  const rafter = box(0.1, 0.12, 8.2, roofWood, x, 3.45, -0.1);
+  rafter.rotation.x = 0.062; // miring dari belakang (tinggi) ke depan (rendah)
+  rafter.castShadow = rafter.receiveShadow = true;
+  scene.add(rafter);
+}
+
+// Terpal biru penuh menutupi seluruh rangka
+const roofTarp = box(12.4, 0.05, 8.4, tarpBlue, 0, 3.53, -0.1);
+roofTarp.rotation.x = 0.062;
+roofTarp.castShadow = roofTarp.receiveShadow = true;
+scene.add(roofTarp);
+
+// Rumbai/lis terpal di bagian depan biar kelihatan lebih realistis
+const tarpValance = box(12.4, 0.25, 0.04, tarpBlue, 0, 3.15, 4.08);
+tarpValance.castShadow = true;
+scene.add(tarpValance);
+
+const road = new THREE.Mesh(new THREE.PlaneGeometry(60,6), std(0x2b2b2b));
+road.rotation.x=-Math.PI/2; road.position.set(0,0.01,7.5); road.receiveShadow=true; scene.add(road);
+for(let i=-24;i<=24;i+=4){ const l=new THREE.Mesh(new THREE.PlaneGeometry(2,.2), new THREE.MeshBasicMaterial({color:0xffffff})); l.rotation.x=-Math.PI/2; l.position.set(i,0.02,7.5); scene.add(l); }
+const grass = new THREE.Mesh(new THREE.PlaneGeometry(80,80), std(0x4a7c3a));
+grass.rotation.x=-Math.PI/2; grass.position.y=-0.02; grass.receiveShadow=true; scene.add(grass);
+
+const items = [];
+function addItem(name, g, x, y, z, ry=0){
+  g.position.set(x,y,z); g.rotation.y=ry;
+  g.userData = { name, home:{ p:g.position.clone(), r:g.rotation.y } };
+  g.traverse(m=>{ if(m.isMesh){ m.castShadow=m.receiveShadow=true; m.userData.root=g; } });
+  scene.add(g); items.push(g);
+}
+const wood=std(0x8a5a2b), darkWood=std(0x4a2c14), metal=std(0x9aa0a6,{metalness:.7,roughness:.35}), black=std(0x222222);
+
+document.getElementById('vFront').onclick=()=>setView(new THREE.Vector3(0,3,14), new THREE.Vector3(0,1.3,0));
+document.getElementById('vTop').onclick=()=>setView(new THREE.Vector3(0,20,0.01), new THREE.Vector3(0,0,1));
+document.getElementById('vReset').onclick=()=>setView(HOME.pos, HOME.target);
+
+addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
+(function loop(){ requestAnimationFrame(loop); controls.update(); renderer.render(scene,camera); })();
+</script>
+</body>
+</html>
