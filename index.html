@@ -282,6 +282,7 @@
       const tarp = box(3, .06, 1.7, std(0x1f5fa8, { side: THREE.DoubleSide }), 0, 2.95, 0); tarp.rotation.x = .12; g.add(tarp);   // terpal
       g.add(box(1.2, .4, .5, std(0xcfe8ff, { transparent: true, opacity: .45 }), .5, 1.57, -.2));                                 // etalase kaca
       [[-.5, .1], [-.3, .3], [-.7, .3], [-.1, .1]].forEach(p => g.add(cyl(.07, .06, .14, std(0xeeeeee), p[0], 1.44, p[1], 12)));      // gelas
+
       // Spanduk nempel di bagian depan gerobak
       {
         const c = document.createElement('canvas');
@@ -308,62 +309,81 @@
         const banner = box(2.2, 0.52, 0.03, std(0xffffff, { map: bannerTex, roughness: 0.6 }), 0, 1.05, 0.62);
         g.add(banner);
 
-        // ====== TAMBAHAN MEJA, BANGKU PANJANG & KURSI KECIL (DINGKLIK) ======
-        function tambahMejaAngkringan(name, x, z, ry = 0) {
+        // ====== SET MEJA & KURSI WARNA HITAM SESUAI DENAH SKETSA ======
+        function tambahMejaHitam(name, x, z, ry = 0, len = 1.45, d = 0.8) {
           const g = new THREE.Group();
-          const tableTop = std(0x7c4f24, { roughness: 0.7 });
-          const frameMat = std(0x3a2414, { roughness: 0.8 });
+          const topMat = std(0x1b1d21, { roughness: 0.55, metalness: 0.15 });
+          const legMat = std(0x101114, { roughness: 0.45, metalness: 0.5 });
 
-          g.add(box(1.25, 0.06, 0.72, tableTop, 0, 0.58, 0));
-          [[-0.52, -0.27], [0.52, -0.27], [-0.52, 0.27], [0.52, 0.27]].forEach(([tx, tz]) => {
-            g.add(box(0.06, 0.55, 0.06, frameMat, tx, 0.275, tz));
+          // Daun meja hitam + lis tipis
+          g.add(box(len, 0.065, d, topMat, 0, 0.62, 0));
+
+          // 4 kaki meja hitam
+          const ox = len * 0.43;
+          const oz = d * 0.38;
+          [[-ox, -oz], [ox, -oz], [-ox, oz], [ox, oz]].forEach(([tx, tz]) => {
+            g.add(box(0.065, 0.59, 0.065, legMat, tx, 0.295, tz));
           });
+
           addItem(name, g, x, 0, z, ry);
         }
 
-        function tambahBangkuPanjang(name, x, z, ry = 0, len = 1.55) {
+        function tambahKursiHitam(name, x, z, ry = 0) {
           const g = new THREE.Group();
-          const topMat = std(0x8a5a2b, { roughness: 0.75 });
-          const legMat = std(0x4a2c14, { roughness: 0.85 });
+          const seatMat = std(0x1e2024, { roughness: 0.6, metalness: 0.15 });
+          const frameMat = std(0x111215, { roughness: 0.45, metalness: 0.55 });
 
-          g.add(box(len, 0.06, 0.34, topMat, 0, 0.45, 0));
-          [-len * 0.4, len * 0.4].forEach(lx => {
-            g.add(box(0.06, 0.42, 0.3, legMat, lx, 0.21, 0));
+          // Dudukan kursi hitam
+          g.add(box(0.46, 0.055, 0.46, seatMat, 0, 0.44, 0));
+
+          // 4 kaki kursi
+          [[-0.17, -0.17], [0.17, -0.17], [-0.17, 0.17], [0.17, 0.17]].forEach(([sx, sz]) => {
+            g.add(box(0.045, 0.42, 0.045, frameMat, sx, 0.21, sz));
           });
-          g.add(box(len * 0.8, 0.04, 0.04, legMat, 0, 0.16, 0));
+
+          // Sandaran kursi (menghadap ke +Z lokal)
+          g.add(box(0.045, 0.42, 0.045, frameMat, -0.17, 0.65, -0.17));
+          g.add(box(0.045, 0.42, 0.045, frameMat, 0.17, 0.65, -0.17));
+          g.add(box(0.42, 0.16, 0.045, seatMat, 0, 0.77, -0.17));
+
           addItem(name, g, x, 0, z, ry);
         }
+        
+        // KURSI - KURSI AND PERMEJAAN
 
-        function tambahKursiKecil(name, x, z, ry = 0) {
-          const g = new THREE.Group();
-          const seatMat = std(0x9a6432, { roughness: 0.75 });
-          const legMat = std(0x4a2c14, { roughness: 0.85 });
+        tambahMejaHitam('Meja Belakang Kanan', 2.4, -2.1, 0, 1.85, 0.85);
+        tambahKursiHitam('Kursi Blk Kanan - Kiri', 1.15, -2.1, Math.PI / 2);
+        tambahKursiHitam('Kursi Blk Kanan - Kanan', 3.65, -2.1, -Math.PI / 2);
 
-          g.add(box(0.42, 0.05, 0.42, seatMat, 0, 0.42, 0));
-          [[-0.15, -0.15], [0.15, -0.15], [-0.15, 0.15], [0.15, 0.15]].forEach(([sx, sz]) => {
-            g.add(box(0.045, 0.4, 0.045, legMat, sx, 0.2, sz));
-          });
-          addItem(name, g, x, 0, z, ry);
-        }
+        tambahMejaHitam('Meja Depan Kiri', -3.65, 1.45, 0, 1.35, 0.8);
+        tambahKursiHitam('Kursi Dpn Kiri - Kiri', -4.65, 1.45, Math.PI / 2);
+        tambahKursiHitam('Kursi Dpn Kiri - Kanan', -2.65, 1.45, -Math.PI / 2);
+        tambahKursiHitam('Kursi Dpn Kiri - Atas', -3.65, 0.72, 0);
+        tambahKursiHitam('Kursi Dpn Kiri - Bawah', -3.65, 2.18, Math.PI);
 
-        // Set Meja & Bangku di Sisi Kiri
-        tambahMejaAngkringan('Meja Tambahan Kiri', -2.7, 1.35, 0);
-        tambahBangkuPanjang('Bangku Panjang Kiri 1', -2.7, 2.0, 0, 1.55);
-        tambahBangkuPanjang('Bangku Panjang Kiri 2', -2.7, 0.7, 0, 1.55);
-        tambahKursiKecil('Kursi Kecil Kiri 1', -3.75, 1.35, Math.PI / 2);
+        tambahMejaHitam('Meja Depan Tengah', -0.45, 1.45, 0, 1.35, 0.8);
+        tambahKursiHitam('Kursi Dpn Tengah - Kiri', -1.45, 1.45, Math.PI / 2);
+        tambahKursiHitam('Kursi Dpn Tengah - Kanan', 0.55, 1.45, -Math.PI / 2);
+        tambahKursiHitam('Kursi Dpn Tengah - Atas', -0.45, 0.72, 0);
+        tambahKursiHitam('Kursi Dpn Tengah - Bawah', -0.45, 2.18, Math.PI);
 
-        // Kursi-kursi Kecil (Dingklik) Tambahan di Sisi Kanan & Area Depan-Samping
-        tambahKursiKecil('Kursi Kecil Kanan 1', 1.15, 1.5, Math.PI / 2);
-        tambahKursiKecil('Kursi Kecil Kanan 2', 3.35, 1.5, -Math.PI / 2);
-        tambahKursiKecil('Dingklik Santai 1', -4.3, 2.5, 0.2);
-        tambahKursiKecil('Dingklik Santai 2', -3.6, 2.8, -0.15);
-        tambahKursiKecil('Dingklik Santai 3', 3.8, 2.7, 0.1);
-        tambahKursiKecil('Dingklik Santai 4', 4.5, 2.3, -0.25);
+
+        tambahMejaHitam('Meja Panjang Depan Kanan', 3.15, 1.45, 0, 2.35, 0.85);
+        tambahKursiHitam('Kursi Dpn Kanan - Ujung Kiri', 1.65, 1.45, Math.PI / 2);
+        tambahKursiHitam('Kursi Dpn Kanan - Ujung Kanan', 4.65, 1.45, -Math.PI / 2);
+
+        tambahKursiHitam('Kursi Dpn Kanan - Atas 1', 2.45, 0.72, 0);
+        tambahKursiHitam('Kursi Dpn Kanan - Atas 2', 3.15, 0.72, 0);
+        tambahKursiHitam('Kursi Dpn Kanan - Atas 3', 3.85, 0.72, 0);
+
+        tambahKursiHitam('Kursi Dpn Kanan - Bawah 1', 2.45, 2.18, Math.PI);
+        tambahKursiHitam('Kursi Dpn Kanan - Bawah 2', 3.15, 2.18, Math.PI);
+        tambahKursiHitam('Kursi Dpn Kanan - Bawah 3', 3.85, 2.18, Math.PI);
       }
       addItem('Gerobak Angkringan', g, -1.5, 0, -2.3);
     }
 
-    // ====== PAGAR KAYU ESTETIK (DENGAN CELAH MASUK) & AREA PARKIR SAMPING ======
+    // ====== PAGAR KAYU ======
     const fenceWood = std(0x7c4d2b, { roughness: 0.78 });
     const fenceTrim = std(0x4a2e19, { roughness: 0.82 });
 
