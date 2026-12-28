@@ -795,3 +795,62 @@ function tambahMobil(name, x, z, warna, ry = 0) {
 // Posisi mengikuti garis parkir: tengah slot di z = -1.7, 0.1, 1.9
 tambahMobil('Mobil Merah', 8.8, -1.7, 0xb3202a);
 tambahMobil('Mobil Putih', 8.8, 1.9, 0xe8e8e8);
+
+
+// =========================================================================
+// 11. PARKIRAN KIRI & MOTOR
+
+const padKiri = new THREE.Mesh(new THREE.PlaneGeometry(5.0, 7.2), std(0x3a3d40, { roughness: 0.9 }));
+padKiri.rotation.x = -Math.PI / 2;
+padKiri.position.set(-8.8, 0.012, 0.1);
+padKiri.receiveShadow = true;
+scene.add(padKiri);
+
+// Garis pembatas slot motor
+[-3.0, -1.8, -0.6, 0.6, 1.8, 3.0].forEach(pz => {
+  const garis = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.07), markMat);
+  garis.rotation.x = -Math.PI / 2;
+  garis.position.set(-8.8, 0.016, pz);
+  scene.add(garis);
+});
+
+function tambahMotor(name, x, z, warna, ry = 0) {
+  const g = new THREE.Group();
+  const cat = std(warna, { roughness: 0.35, metalness: 0.4 });
+  const hitam = std(0x111111, { roughness: 0.8 });
+  const besi = std(0xb8bcc0, { roughness: 0.3, metalness: 0.8 });
+
+  // Roda dan velg (depan motor ke arah X+)
+  [-0.62, 0.62].forEach(wx => {
+    const ban = cyl(0.3, 0.3, 0.13, hitam, wx, 0.3, 0);
+    const velg = cyl(0.14, 0.14, 0.15, besi, wx, 0.3, 0);
+    ban.rotation.x = velg.rotation.x = Math.PI / 2;
+    g.add(ban, velg);
+  });
+
+  g.add(box(0.6, 0.24, 0.24, besi, 0, 0.36, 0));        // mesin
+  g.add(box(0.8, 0.22, 0.3, cat, -0.2, 0.6, 0));        // bodi belakang
+  g.add(box(0.7, 0.09, 0.27, hitam, -0.27, 0.75, 0));   // jok
+  g.add(box(0.36, 0.24, 0.3, cat, 0.25, 0.68, 0));      // tangki
+
+  // Garpu depan (miring)
+  const garpu = box(0.08, 0.72, 0.2, besi, 0.52, 0.62, 0);
+  garpu.rotation.z = 0.3;
+  g.add(garpu);
+
+  g.add(box(0.2, 0.2, 0.26, cat, 0.45, 0.9, 0));        // kepala lampu
+  g.add(box(0.05, 0.11, 0.15, std(0xfff6c0, { emissive: 0xfff0a0, emissiveIntensity: 0.5 }), 0.57, 0.9, 0));
+  g.add(box(0.07, 0.05, 0.66, hitam, 0.4, 1.03, 0));    // setang
+  g.add(box(0.06, 0.09, 0.15, std(0xcc1111), -0.64, 0.62, 0)); // lampu belakang
+
+  const knalpot = cyl(0.055, 0.055, 0.7, besi, -0.45, 0.28, 0.18);
+  knalpot.rotation.z = Math.PI / 2;
+  g.add(knalpot);
+
+  return addItem(name, g, x, 0, z, ry);
+}
+
+tambahMotor('Motor Merah', -8.8, -2.4, 0xb3202a);
+tambahMotor('Motor Biru', -8.8, -1.2, 0x1f5fbf);
+tambahMotor('Motor Hitam', -8.8, 0, 0x222428);
+tambahMotor('Motor Kuning', -8.8, 1.2, 0xe0a100);
