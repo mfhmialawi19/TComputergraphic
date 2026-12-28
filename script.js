@@ -854,3 +854,78 @@ tambahMotor('Motor Merah', -8.8, -2.4, 0xb3202a);
 tambahMotor('Motor Biru', -8.8, -1.2, 0x1f5fbf);
 tambahMotor('Motor Hitam', -8.8, 0, 0x222428);
 tambahMotor('Motor Kuning', -8.8, 1.2, 0xe0a100);
+
+
+// =========================================================================
+// 12. JALAN MASUK KE PINTU DEPAN
+
+const batuTex = repeat(canvasTex((g, w, h) => {
+  g.fillStyle = '#6f6a62';
+  g.fillRect(0, 0, w, h);
+  const warnaBatu = ['#c9bda8', '#b9ad99', '#d6ccb9', '#aea28f'];
+  for (let r = 0; r < 4; r++) {
+    for (let c = -1; c < 4; c++) {
+      g.fillStyle = warnaBatu[(r * 3 + c + 4) % 4];
+      g.fillRect(c * 64 + (r % 2) * 32 + 3, r * 64 + 3, 58, 58);
+    }
+  }
+}, 256, 256), 2, 3);
+
+// Jalur batu dari tepi jalan raya (z = 8) sampai lantai angkringan (z = 4.3)
+const jalur = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 3.7), std(0xffffff, { map: batuTex }));
+jalur.rotation.x = -Math.PI / 2;
+jalur.position.set(0, 0.015, 6.15);
+jalur.receiveShadow = true;
+scene.add(jalur);
+
+function pasang(mesh) {
+  mesh.castShadow = mesh.receiveShadow = true;
+  scene.add(mesh);
+  return mesh;
+}
+
+// Anak tangga di depan pintu masuk
+pasang(box(2.4, 0.1, 0.35, std(0xbdb5a6), 0, 0.05, 4.45));
+
+const tepiMat = std(0x8a8478);
+const kayuMat = std(0x5c3a21);
+const nyalaMat = std(0xfff1b8, { emissive: 0xffc861, emissiveIntensity: 0 });
+extraBulbMats.push(nyalaMat);
+const daunMat = std(0x2f6b2f);
+const bungaMat = [std(0xe8486b), std(0xffc83d), std(0xffffff)];
+
+[-1, 1].forEach(sisi => {
+  // Pinggiran jalur
+  pasang(box(0.14, 0.09, 3.7, tepiMat, sisi * 1.27, 0.045, 6.15));
+
+  // Lampu taman
+  [4.9, 6.1, 7.3].forEach(z => {
+    pasang(cyl(0.045, 0.06, 0.55, kayuMat, sisi * 1.5, 0.275, z));
+    pasang(box(0.18, 0.18, 0.18, nyalaMat, sisi * 1.5, 0.64, z));
+    pasang(box(0.26, 0.05, 0.26, kayuMat, sisi * 1.5, 0.755, z));
+  });
+
+  // Semak berbunga
+  [4.7, 5.5, 6.7, 7.6].forEach((z, i) => {
+    const semak = pasang(new THREE.Mesh(new THREE.SphereGeometry(0.3, 14, 10), daunMat));
+    semak.position.set(sisi * 1.98, 0.2, z);
+    semak.scale.y = 0.8;
+    [[0, 0.46, 0], [0.18, 0.38, 0.12], [-0.17, 0.39, -0.1]].forEach(([bx, by, bz]) => {
+      const bunga = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), bungaMat[i % 3]);
+      bunga.position.set(sisi * 1.98 + bx, by, z + bz);
+      scene.add(bunga);
+    });
+  });
+
+  // Pilar gerbang (dibuat rendah agar papan nama tetap terlihat)
+  pasang(box(0.36, 1.1, 0.36, std(0x8d4a35), sisi * 1.5, 0.55, 8.0 - 0.18));
+  pasang(box(0.46, 0.1, 0.46, tepiMat, sisi * 1.5, 1.15, 7.82));
+  pasang(box(0.22, 0.22, 0.22, nyalaMat, sisi * 1.5, 1.31, 7.82));
+});
+
+const cahayaJalur = new THREE.PointLight(0xffc861, 0, 7);
+cahayaJalur.position.set(0, 1.6, 6.2);
+scene.add(cahayaJalur);
+extraPointLights.push(cahayaJalur);
+
+applyLight(); // agar lampu jalur mengikuti mode siang/malam
