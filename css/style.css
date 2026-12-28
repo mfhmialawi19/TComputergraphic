@@ -1,0 +1,139 @@
+:root {
+  --bg: #fff;
+  --fg: #222;
+  --panel: rgba(255, 255, 255, .94);
+  --line: #ccc;
+  --acc: #8b5a2b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111;
+    --fg: #eee;
+    --panel: rgba(30, 30, 30, .94);
+    --line: #555;
+    --acc: #d8a066;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family: system-ui, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+canvas {
+  display: block;
+}
+
+#ui {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  width: 260px;
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 13px;
+}
+
+#ui h3 {
+  margin: 10px 0 6px;
+  font-size: 13px;
+  color: var(--acc);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 3px;
+}
+
+#ui h3:first-child {
+  margin-top: 0;
+}
+
+.row {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+  align-items: center;
+}
+
+.row-night,
+.row-move {
+  margin-top: 6px;
+}
+
+.btn-full {
+  width: 100%;
+}
+
+button,
+select {
+  font: inherit;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--acc);
+}
+
+button.active-mode {
+  background: var(--acc);
+  color: #fff;
+  border-color: var(--acc);
+}
+
+#transformBox {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+}
+
+#selName {
+  color: var(--acc);
+  word-break: break-word;
+}
+
+.move-grid {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.move-grid button {
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.move-tip {
+  margin-top: 6px;
+  font-size: 11px;
+  opacity: 0.8;
+  line-height: 1.4;
+}
+
+#hint {
+  position: fixed;
+  bottom: 8px;
+  right: 8px;
+  font-size: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 6px 10px;
+  border-radius: 8px;
+}
