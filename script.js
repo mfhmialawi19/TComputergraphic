@@ -753,3 +753,45 @@ addEventListener('resize', () => {
   controls.update();
   renderer.render(scene, camera);
 })();
+
+// =========================================================================
+// 10. MOBIL DI AREA PARKIR
+
+function tambahMobil(name, x, z, warna, ry = 0) {
+  const g = new THREE.Group();
+  const cat = std(warna, { roughness: 0.35, metalness: 0.4 });
+  const kaca = std(0x223344, { roughness: 0.1, metalness: 0.6 });
+  const ban = std(0x111111, { roughness: 0.9 });
+  const velg = std(0xc0c4c8, { roughness: 0.3, metalness: 0.8 });
+
+  // Bodi, kabin kaca, dan atap (depan mobil ke arah X+)
+  g.add(box(3.4, 0.5, 1.5, cat, 0, 0.55, 0));
+  g.add(box(1.8, 0.48, 1.38, kaca, -0.25, 1.04, 0));
+  g.add(box(1.6, 0.08, 1.44, cat, -0.3, 1.32, 0));
+  [-1.1, -0.25, 0.6].forEach(px => g.add(box(0.08, 0.48, 1.41, cat, px, 1.04, 0)));
+
+  // Roda dan velg
+  [-1.1, 1.1].forEach(wx => {
+    [-0.72, 0.72].forEach(wz => {
+      const roda = cyl(0.33, 0.33, 0.24, ban, wx, 0.33, wz);
+      const tutup = cyl(0.17, 0.17, 0.26, velg, wx, 0.33, wz);
+      roda.rotation.x = tutup.rotation.x = Math.PI / 2;
+      g.add(roda, tutup);
+    });
+  });
+
+  // Lampu depan, lampu belakang, dan bumper
+  const lampuDepan = std(0xfff6c0, { emissive: 0xfff0a0, emissiveIntensity: 0.5 });
+  const lampuBelakang = std(0xcc1111, { emissive: 0x880000, emissiveIntensity: 0.5 });
+  [-0.5, 0.5].forEach(lz => {
+    g.add(box(0.05, 0.14, 0.3, lampuDepan, 1.71, 0.62, lz));
+    g.add(box(0.05, 0.14, 0.3, lampuBelakang, -1.71, 0.62, lz));
+  });
+  [-1.72, 1.72].forEach(bx => g.add(box(0.1, 0.16, 1.52, ban, bx, 0.38, 0)));
+
+  return addItem(name, g, x, 0, z, ry);
+}
+
+// Posisi mengikuti garis parkir: tengah slot di z = -1.7, 0.1, 1.9
+tambahMobil('Mobil Merah', 8.8, -1.7, 0xb3202a);
+tambahMobil('Mobil Putih', 8.8, 1.9, 0xe8e8e8);
