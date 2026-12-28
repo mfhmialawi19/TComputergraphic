@@ -575,6 +575,20 @@ document.getElementById('vFront').onclick = () => setView(new THREE.Vector3(0, 3
 document.getElementById('vTop').onclick = () => setView(new THREE.Vector3(0, 20, 0.01), new THREE.Vector3(0, 0, 1));
 document.getElementById('vReset').onclick = () => setView(HOME.pos, HOME.target);
 
+const contrastSlider = document.getElementById('contrastSlider');
+const contrastValue = document.getElementById('contrastValue');
+
+function applyContrast(percent) {
+  const numeric = Number(percent);
+  renderer.domElement.style.filter = `contrast(${numeric / 100})`;
+  if (contrastValue) contrastValue.textContent = `${numeric}%`;
+}
+
+if (contrastSlider) {
+  applyContrast(contrastSlider.value);
+  contrastSlider.addEventListener('input', (e) => applyContrast(e.target.value));
+}
+
 // =========================================================================
 // 9. PILIH & PINDAH-PINDAHKAN BENDA (DRAG MOUSE + TOMBOL + KEYBOARD)
 

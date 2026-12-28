@@ -16,7 +16,9 @@
   }
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -30,12 +32,16 @@ body {
 
 canvas {
   display: block;
+  position: relative;
+  z-index: 1;
+  transition: filter 0.15s ease;
 }
 
 #ui {
   position: fixed;
   top: 8px;
   left: 8px;
+  z-index: 20;
   width: 260px;
   max-height: calc(100vh - 16px);
   overflow: auto;
@@ -73,6 +79,20 @@ canvas {
 
 .btn-full {
   width: 100%;
+}
+
+#ui input[type="range"] {
+  flex: 1;
+  min-width: 120px;
+  accent-color: var(--acc);
+  cursor: pointer;
+}
+
+#contrastValue {
+  min-width: 44px;
+  text-align: right;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 button,
@@ -131,6 +151,7 @@ button.active-mode {
   position: fixed;
   bottom: 8px;
   right: 8px;
+  z-index: 20;
   font-size: 12px;
   background: var(--panel);
   border: 1px solid var(--line);
