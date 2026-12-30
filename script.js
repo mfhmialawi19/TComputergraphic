@@ -373,6 +373,77 @@ tambahKursiHitam('Kursi Dpn Kanan - Bawah 3', 3.85, 2.18, Math.PI);
   addItem('Banner Angkringan Barudak Waluh', bannerGroup, 0, 3.35, 4.35, 0);
 }
 
+// 4. Bingkai foto anggota kelompok (tekstur foto1.jpg)
+{
+  const loader = new THREE.TextureLoader();
+  const fotoKelompokTex = loader.load('foto1.png');
+  if (THREE.SRGBColorSpace) {
+    fotoKelompokTex.colorSpace = THREE.SRGBColorSpace;
+  } else {
+    fotoKelompokTex.encoding = THREE.sRGBEncoding;
+  }
+
+  const frameGroup = new THREE.Group();
+  const woodFrameMat = std(0x5c3a21, { roughness: 0.7 });
+  const w = 2.55;
+  const h = 1.7;
+  const t = 0.08;
+
+  
+  frameGroup.add(box(w + t * 2, t, 0.08, woodFrameMat, 0, h / 2 + t / 2, 0.02));
+  frameGroup.add(box(w + t * 2, t, 0.08, woodFrameMat, 0, -h / 2 - t / 2, 0.02));
+  frameGroup.add(box(t, h, 0.08, woodFrameMat, -w / 2 - t / 2, 0, 0.02));
+  frameGroup.add(box(t, h, 0.08, woodFrameMat, w / 2 + t / 2, 0, 0.02));
+
+  
+  const photoMat = new THREE.MeshStandardMaterial({
+    map: fotoKelompokTex,
+    roughness: 0.65,
+    metalness: 0.05,
+    side: THREE.DoubleSide
+  });
+  const photoMesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), photoMat);
+  photoMesh.position.set(0, 0, 0.02);
+  frameGroup.add(photoMesh);
+
+  addItem('Foto Anggota Kelompok', frameGroup, 2.6, 1.95, -3.96, 0);
+}
+
+// 5. Bingkai logo Fakultas Teknik UNSUR di paling kanan dinding bata
+{
+  const loader = new THREE.TextureLoader();
+  const ftTex = loader.load('foto2.jpg');
+  if (THREE.SRGBColorSpace) {
+    ftTex.colorSpace = THREE.SRGBColorSpace;
+  } else {
+    ftTex.encoding = THREE.sRGBEncoding;
+  }
+
+  const ftFrame = new THREE.Group();
+  const frameMat = std(0x1f3a5f, { roughness: 0.65 });
+  const w = 1.65;
+  const h = 1.8;
+  const t = 0.08;
+
+  // 4 sisi bingkai
+  ftFrame.add(box(w + t * 2, t, 0.09, frameMat, 0, h / 2 + t / 2, 0.03));
+  ftFrame.add(box(w + t * 2, t, 0.09, frameMat, 0, -h / 2 - t / 2, 0.03));
+  ftFrame.add(box(t, h, 0.09, frameMat, -w / 2 - t / 2, 0, 0.03));
+  ftFrame.add(box(t, h, 0.09, frameMat, w / 2 + t / 2, 0, 0.03));
+
+  const logoMat = new THREE.MeshStandardMaterial({
+    map: ftTex,
+    roughness: 0.55,
+    metalness: 0.05,
+    side: THREE.DoubleSide
+  });
+  const logoMesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), logoMat);
+  logoMesh.position.set(0, 0, 0.05);
+  ftFrame.add(logoMesh);
+
+
+  addItem('Bingkai Logo FT UNSUR', ftFrame, -4.55, 2.05, -3.93, 0);
+}
 // =========================================================================
 // 6. PAGAR HITAM
 
